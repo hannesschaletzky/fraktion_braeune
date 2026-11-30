@@ -1,0 +1,59 @@
+/* Blätterknöpfe für seitliche Reihen am Rechner (siehe src/scripts/blaettern.ts): Die Reihe läuft dort, wo es
+   weitergeht, weich ins Dunkle aus; im Auslauf sitzt ein runder Knopf. */
+.reihe-rahmen {
+	position: relative;
+	/* Als Grid-Kind sonst so breit wie die ganze Reihe, dann scrollt nichts mehr */
+	min-width: 0;
+}
+.blaetter-knopf {
+	display: none;
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	border: 3px solid var(--tinte);
+	background: var(--sonne);
+	color: var(--tinte);
+	font: 800 2rem/1 system-ui, sans-serif;
+	padding-bottom: 4px;
+	box-shadow: 4px 4px 0 var(--tinte);
+	cursor: pointer;
+	transition:
+		opacity 0.2s,
+		transform 0.2s;
+}
+.blaetterbar > .blaetter-knopf {
+	display: grid;
+	place-items: center;
+	position: absolute;
+	top: 50%;
+	translate: 0 -50%;
+	z-index: 3;
+}
+.blaetter-knopf.links {
+	left: 8px;
+}
+.blaetter-knopf.rechts {
+	right: 8px;
+}
+.blaetter-knopf:hover {
+	transform: scale(1.08);
+}
+.blaetter-knopf:disabled {
+	opacity: 0;
+	pointer-events: none;
+}
+.blaetter-knopf:focus-visible {
+	outline: 3px solid var(--papier);
+	outline-offset: 3px;
+}
+.blaetterbar > .weitere {
+	--auslauf-l: 0px;
+	--auslauf-r: 140px;
+	mask-image: linear-gradient(90deg, transparent 0, #000 var(--auslauf-l), #000 calc(100% - var(--auslauf-r)), transparent 100%);
+}
+.blaetterbar:not(.am-anfang) > .weitere {
+	--auslauf-l: 140px;
+}
+.blaetterbar.am-ende > .weitere {
+	--auslauf-r: 0px;
+}

@@ -56,8 +56,10 @@ const knopf = (f: Foto) => ({ 'data-gross': gross.get(f.bild.src), 'data-alt': f
 
 <script>
 	import { fotoreihenPruefen, ortUmbruchPruefen } from '../scripts/reihen';
+	import { blaetterknoepfe } from '../scripts/blaettern';
 	fotoreihenPruefen();
 	ortUmbruchPruefen();
+	blaetterknoepfe();
 </script>
 
 <style>
