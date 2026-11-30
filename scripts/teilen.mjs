@@ -1,18 +1,13 @@
-// Vorschaubild beim Teilen (WhatsApp, Instagram, Google): unser Gruppenfoto aus „Wir“ mit dem bunten Logo unten links.
+// Vorschaubild beim Teilen (WhatsApp, Instagram, Google): unser Gruppenfoto aus „Wir“, bewusst ohne Logo
+// (der Name steht in jeder Link-Vorschau ohnehin als Titel darunter).
 // 1200 × 630, wird von src/layouts/Layout.astro für alle Seiten benutzt. Aufruf: node scripts/teilen.mjs
 import sharp from 'sharp';
 import { auswahl } from './fotos.mjs';
 
-const B = 1200, H = 630, LOGO = 420;
-const foto = await sharp('assets/' + auswahl['2025-timmendorf-4']).rotate().resize(B, H, { fit: 'cover', position: 'centre' }).jpeg().toBuffer();
-const logo = await sharp('src/assets/logo-bunt.png').resize(LOGO).png().toBuffer();
-const { height: logoH } = await sharp(logo).metadata();
-// Unten leicht abdunkeln, damit das Logo lesbar ist
-const verlauf = Buffer.from(
-	`<svg width="${B}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0.45" stop-color="#140d16" stop-opacity="0"/><stop offset="1" stop-color="#140d16" stop-opacity="0.85"/></linearGradient></defs><rect width="${B}" height="${H}" fill="url(#g)"/></svg>`,
-);
-await sharp(foto)
-	.composite([{ input: verlauf }, { input: logo, left: 40, top: H - 40 - logoH }])
+const B = 1200, H = 630;
+await sharp('assets/' + auswahl['2025-timmendorf-4'])
+	.rotate()
+	.resize(B, H, { fit: 'cover', position: 'centre' })
 	.jpeg({ quality: 88 })
 	.toFile('src/assets/teilen.jpg');
 console.log('src/assets/teilen.jpg erzeugt');
