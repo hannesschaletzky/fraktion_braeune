@@ -196,7 +196,8 @@ const knopf = (f: Foto) => ({ 'data-gross': gross.get(f.bild.src), 'data-alt': f
 	}
 	/* Quer gedrehtes Handy: gleiche Höhe, entsprechend breiter */
 	.handy-platz:has(:global(.handy.quer)) {
-		width: calc(var(--hoehe) * 1.7);
+		/* nie breiter als der Bildschirm (abzüglich Innenabstand der Reihe), sonst wackelt eine Reihe mit nur diesem Video seitlich */
+		width: min(calc(var(--hoehe) * 1.7), calc(100vw - 32px));
 	}
 	@media (max-width: 759px) {
 		.weitere {

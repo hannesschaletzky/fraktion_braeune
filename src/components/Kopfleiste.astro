@@ -82,8 +82,8 @@ const links = [
 		let wartetK = false;
 		const kontextPruefen = () => {
 			wartetK = false;
-			// Handy: die Zeile steht unter der Leiste, also erst wechseln, wenn der Kopf auch unter ihr verschwunden ist
-			const linie = leiste.offsetHeight + 4 + (handy.matches ? kontext.offsetHeight : 0);
+			// Zeile unter der Leiste (Handy, oder zu wenig Platz): erst wechseln, wenn der Kopf auch unter ihr verschwunden ist
+			const linie = leiste.offsetHeight + 4 + (leiste.classList.contains('unten') ? kontext.offsetHeight : 0);
 			const aktiv =
 				eintraege.find((e) => {
 					if (e.hidden) return false;
@@ -93,9 +93,21 @@ const links = [
 				}) ?? null;
 			if (aktiv === zeigt) return;
 			zeigt = aktiv;
-			if (aktiv) kontext.innerHTML = aktiv.querySelector('.wann')!.innerHTML;
+			if (aktiv) {
+				kontext.innerHTML = aktiv.querySelector('.wann')!.innerHTML;
+				platzPruefen();
+			}
 			leiste.classList.toggle('mit-kontext', !!aktiv);
 		};
+		// Passt die Überschrift nicht neben Logo und Links (Tablet, lange Orte wie „Timmendorfer Strand“ + Zusatz),
+		// steht sie wie am Handy als eigene Zeile unter der Leiste, statt mit „…“ gekürzt zu werden
+		const platzPruefen = () => {
+			if (handy.matches) return leiste.classList.add('unten');
+			leiste.classList.remove('unten');
+			leiste.classList.toggle('unten', kontext.scrollWidth > kontext.clientWidth + 1);
+		};
+		addEventListener('resize', platzPruefen);
+		platzPruefen();
 		addEventListener('scroll', () => {
 			if (wartetK) return;
 			wartetK = true;
@@ -275,39 +287,37 @@ const links = [
 	.kontext {
 		line-height: 1.6;
 	}
-	/* Handy: Leiste bleibt unverändert, die Überschrift steht als eigene Zeile darunter (bleibt oben stehen),
-	   bündig mit der linken Kante der Köpfe */
-	@media (max-width: 640px) {
-		.kontext {
-			position: absolute;
-			top: calc(100% + 3px);
-			left: 0;
-			right: 0;
-			margin: 0;
-			padding: 3px 16px 3px var(--inhalt-links, 16px);
-			border-left: 0;
-			border-bottom: 2px solid var(--tinte);
-			background: rgb(20 13 22 / 0.92);
-			backdrop-filter: blur(10px);
-			font-size: 1.05rem;
-			letter-spacing: 0.02em;
-			translate: 0 -6px;
-			transition:
-				opacity 0.3s ease,
-				translate 0.3s ease,
-				visibility 0s linear 0.3s;
-		}
-		.mit-kontext .kontext {
-			translate: 0 0;
-			transition:
-				opacity 0.3s ease,
-				translate 0.3s ease,
-				visibility 0s;
-		}
-		.kontext :global(.strich),
-		.kontext :global(.strich:last-child) {
-			margin: 0 0.2em;
-		}
+	/* Handy (und wenn neben Logo und Links kein Platz ist, Klasse .unten per Skript): Leiste bleibt unverändert,
+	   die Überschrift steht als eigene Zeile darunter (bleibt oben stehen), bündig mit der linken Kante der Köpfe */
+	.unten .kontext {
+		position: absolute;
+		top: calc(100% + 3px);
+		left: 0;
+		right: 0;
+		margin: 0;
+		padding: 3px 16px 3px var(--inhalt-links, 16px);
+		border-left: 0;
+		border-bottom: 2px solid var(--tinte);
+		background: rgb(20 13 22 / 0.92);
+		backdrop-filter: blur(10px);
+		font-size: 1.05rem;
+		letter-spacing: 0.02em;
+		translate: 0 -6px;
+		transition:
+			opacity 0.3s ease,
+			translate 0.3s ease,
+			visibility 0s linear 0.3s;
+	}
+	.unten.mit-kontext .kontext {
+		translate: 0 0;
+		transition:
+			opacity 0.3s ease,
+			translate 0.3s ease,
+			visibility 0s;
+	}
+	.unten .kontext :global(.strich),
+	.unten .kontext :global(.strich:last-child) {
+		margin: 0 0.2em;
 	}
 	/* Ältere Safari (iOS bis 17) kennen nur -webkit-backdrop-filter. Eigener Block: Stehen beide Zeilen in einer Regel,
 	   wirft der CSS-Minifier eine davon weg (live fehlte so die Unschärfe in Chrome und Android). */
@@ -315,10 +325,8 @@ const links = [
 		.kopfleiste.da {
 			-webkit-backdrop-filter: blur(10px);
 		}
-		@media (max-width: 640px) {
-			.kontext {
-				-webkit-backdrop-filter: blur(10px);
-			}
+		.unten .kontext {
+			-webkit-backdrop-filter: blur(10px);
 		}
 	}
 </style>
