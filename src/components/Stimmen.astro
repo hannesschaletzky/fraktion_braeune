@@ -88,7 +88,8 @@ const klappbar = stimmen.length > 3;
 	}
 	@media (min-width: 760px) {
 		.blasen {
-			grid-template-columns: 1fr 1fr;
+			/* minmax(0, …): Spalten dürfen schmaler werden als Knopf + Datum, sonst ragt die rechte Spalte auf Tablets über den Rand */
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 	li {
@@ -128,6 +129,7 @@ const klappbar = stimmen.length > 3;
 	.fuss {
 		margin: 14px 0 0 80px;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 12px;
 	}

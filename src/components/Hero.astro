@@ -38,7 +38,10 @@ const handyRoh = [
 const aufbereiten = (liste: typeof handyRoh, breiten: number[]) =>
 	Promise.all(
 		liste.map(async ({ bild, ...rest }) => {
-			const w = breiten.filter((b) => b <= bild.width);
+			// Breiten, die das Foto hergibt; ist es schmaler als die größte Stufe, zusätzlich in voller Breite
+			// (sonst fiel z. B. bei 1067 px breiten Handy-Fotos die 1080er-Stufe weg und alle bekamen nur 640 px)
+			const w = breiten.filter((b) => b < bild.width);
+			if (w.length < breiten.length) w.push(bild.width);
 			const [a, b] = await Promise.all((['avif', 'webp'] as const).map((format) => getImage({ src: bild, widths: w, format })));
 			return { ...rest, avif: a.srcSet.attribute, webp: b.srcSet.attribute, src: b.src };
 		}),

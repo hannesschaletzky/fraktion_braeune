@@ -39,7 +39,12 @@ const titel = mitTitel ? c.titel : undefined;
 			</span>
 		</div>
 	</div>
-	{titel && <figcaption class="marker">{titel}</figcaption>}
+	{titel && (
+		<figcaption class="marker">
+			{/* „Fraktion“ und „Bräune“ nie trennen („Frak-tion“), der Rest des Titels darf */}
+			{titel.split(/(Fraktion|Bräune)/).map((teil, i) => (i % 2 ? <span class="name">{teil}</span> : teil))}
+		</figcaption>
+	)}
 </figure>
 
 <script>
@@ -107,5 +112,9 @@ const titel = mitTitel ? c.titel : undefined;
 		/* keine Mini-Reste wie „flag-ge“: mindestens 3 Buchstaben vor und nach dem Trennstrich */
 		hyphenate-limit-chars: 7 3 3;
 		overflow-wrap: break-word;
+	}
+	figcaption .name {
+		hyphens: none;
+		-webkit-hyphens: none;
 	}
 </style>

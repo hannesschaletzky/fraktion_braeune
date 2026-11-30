@@ -129,7 +129,6 @@ const links = [
 		border-bottom-color: transparent;
 		box-shadow: none;
 		backdrop-filter: none;
-		-webkit-backdrop-filter: none;
 		transition:
 			background-color 0.45s ease,
 			border-color 0.45s ease,
@@ -140,7 +139,6 @@ const links = [
 		border-bottom-color: var(--tinte);
 		box-shadow: 0 3px 0 rgb(255 46 77 / 0.5);
 		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
 	}
 	/* Kleines Logo erst gescrollt, oben steht das große */
 	.marke {
@@ -291,7 +289,6 @@ const links = [
 			border-bottom: 2px solid var(--tinte);
 			background: rgb(20 13 22 / 0.92);
 			backdrop-filter: blur(10px);
-			-webkit-backdrop-filter: blur(10px);
 			font-size: 1.05rem;
 			letter-spacing: 0.02em;
 			translate: 0 -6px;
@@ -310,6 +307,18 @@ const links = [
 		.kontext :global(.strich),
 		.kontext :global(.strich:last-child) {
 			margin: 0 0.2em;
+		}
+	}
+	/* Ältere Safari (iOS bis 17) kennen nur -webkit-backdrop-filter. Eigener Block: Stehen beide Zeilen in einer Regel,
+	   wirft der CSS-Minifier eine davon weg (live fehlte so die Unschärfe in Chrome und Android). */
+	@supports not (backdrop-filter: blur(1px)) {
+		.kopfleiste.da {
+			-webkit-backdrop-filter: blur(10px);
+		}
+		@media (max-width: 640px) {
+			.kontext {
+				-webkit-backdrop-filter: blur(10px);
+			}
 		}
 	}
 </style>

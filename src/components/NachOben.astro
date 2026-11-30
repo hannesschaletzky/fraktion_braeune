@@ -1,5 +1,6 @@
 ---
-// Knopf unten rechts: erscheint nach einer Bildschirmhöhe Scrollen und bringt zurück nach oben
+// Knopf unten rechts: erscheint nach einer Bildschirmhöhe Scrollen und bringt zurück nach oben.
+// Auf Handy und Tablet nur beim Hochscrollen (und ganz unten), damit er beim Lesen nach unten nichts verdeckt.
 ---
 
 <a href="#" class="nach-oben" aria-label="Nach oben" hidden>
@@ -11,9 +12,18 @@
 	knopf.hidden = false;
 	let sichtbar = false;
 	let wartet = false;
+	let zuletzt = scrollY;
+	let hoch = false;
+	const schmal = matchMedia('(max-width: 899px)');
 	function pruefen() {
 		wartet = false;
-		const soll = scrollY > innerHeight;
+		// Richtung erst ab ein paar Pixeln wechseln, sonst flackert er bei kleinen Bewegungen
+		if (Math.abs(scrollY - zuletzt) > 8) {
+			hoch = scrollY < zuletzt;
+			zuletzt = scrollY;
+		}
+		const unten = innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
+		const soll = scrollY > innerHeight && (!schmal.matches || hoch || unten);
 		if (soll !== sichtbar) {
 			sichtbar = soll;
 			knopf.classList.toggle('da', soll);

@@ -56,12 +56,20 @@
 		const anzahl = gruppe ? fotos.filter((x) => x.closest('[data-eintrag]') === gruppe).length : fotos.length;
 		dialog.querySelectorAll<HTMLElement>('.lb-zurueck, .lb-vor').forEach((k) => (k.hidden = anzahl < 2));
 		const gross = f.gross!;
+		const vorschau = knopf.querySelector('img');
+		// Größe steht sofort fest (Seitenverhältnis aus width/height des Vorschaubilds): kein Sprung von klein auf groß.
+		// Bis das Foto da ist, füllt seine Durchschnittsfarbe die Fläche.
+		const b = Number(vorschau?.getAttribute('width')), h = Number(vorschau?.getAttribute('height'));
+		if (b && h) bild.style.setProperty('--ar', String(b / h));
+		bild.style.backgroundColor = vorschau?.style.backgroundColor ?? '';
 		const vorab = geladen.get(gross);
 		if (vorab?.complete && vorab.naturalWidth) bild.src = gross;
 		else {
-			// Sofort die schon geladene kleine Fassung zeigen, dann scharf stellen, sobald die große da ist
-			const klein = knopf.querySelector('img')?.currentSrc;
+			// Sofort die schon geladene kleine Fassung zeigen, dann scharf stellen, sobald die große da ist.
+			// Ist auch die kleine noch nicht geladen: leer lassen statt das vorige Foto stehen zu lassen
+			const klein = vorschau?.complete && vorschau.naturalWidth ? vorschau.currentSrc : '';
 			if (klein) bild.src = klein;
+			else bild.removeAttribute('src');
 			vorladen(aktuell);
 			const ziel = aktuell;
 			geladen.get(gross)!.decode().then(
@@ -200,11 +208,15 @@
 		justify-items: center;
 	}
 	img {
-		/* Viewport-Einheiten statt Prozent: sonst kann das Bild im Grid auf 0 zusammenfallen */
-		max-width: min(1400px, calc(100vw - 32px));
-		max-height: calc(100dvh - 140px);
-		width: auto;
+		/* Viewport-Einheiten statt Prozent: sonst kann das Bild im Grid auf 0 zusammenfallen.
+		   Breite aus dem Seitenverhältnis (--ar, setzt das Skript): so groß wie möglich, ohne höher als --frei zu werden.
+		   Dadurch hat auch die kleine Vorschau schon die Endgröße. */
+		--frei: calc(100dvh - 140px);
+		width: min(1400px, calc(100vw - 32px), calc(var(--frei) * var(--ar, 1.5)));
 		height: auto;
+		aspect-ratio: var(--ar, auto);
+		max-height: var(--frei);
+		object-fit: contain;
 		box-shadow: 0 20px 60px rgb(0 0 0 / 0.6);
 	}
 	figcaption a {
@@ -266,7 +278,7 @@
 			padding-top: 148px;
 		}
 		.lightbox.mit-kopf img {
-			max-height: calc(100dvh - 224px);
+			--frei: calc(100dvh - 224px);
 		}
 	}
 	.lb-wann :global(.ort) {
@@ -304,7 +316,7 @@
 		padding-top: 96px;
 	}
 	.mit-kopf img {
-		max-height: calc(100dvh - 172px);
+		--frei: calc(100dvh - 172px);
 	}
 	.lb-knopf {
 		position: absolute;

@@ -40,7 +40,7 @@ const sticker = [
 				<button type="button" class="foto-knopf" data-gross={gross} data-alt={alt} data-credit={credits['2025-timmendorf-4'] ?? ''} aria-label={`Groß anzeigen: ${alt}`}>
 					<Picture src={foto} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 900px) 480px, 92vw" alt={alt} style={bildStil(foto)} />
 				</button>
-				<figcaption class="marker">Timmendorf 2025 · 📸 @{credits['2025-timmendorf-4']}</figcaption>
+				<figcaption class="marker">Timmendorf 2025 · <span class="credit-zeile">📸 @{credits['2025-timmendorf-4']}</span></figcaption>
 			</figure>
 			<button type="button" class="pokal" aria-haspopup="dialog" aria-label="Fan Group of the Year, GBT Awards 2025: Videos von der Preisverleihung ansehen">
 				<span class="pokal-icon" aria-hidden="true">🏆</span>
@@ -218,7 +218,9 @@ const sticker = [
 	@media (min-width: 900px) {
 		.crew {
 			position: absolute;
-			right: -64px;
+			/* Ragt rechts über das Polaroid hinaus, aber nur so weit, wie neben dem Inhalt Platz ist
+			   (bis 64 px auf breiten Bildschirmen, auf Tablets quer weniger; sonst wird es abgeschnitten) */
+			right: calc(-1 * clamp(0px, (100vw - 1068px) / 2 - 40px, 64px));
 			bottom: -96px;
 			width: 150px;
 			margin: 0;
@@ -291,5 +293,8 @@ const sticker = [
 		.pokal {
 			left: -8px;
 		}
+	}
+	.credit-zeile {
+		white-space: nowrap;
 	}
 </style>
