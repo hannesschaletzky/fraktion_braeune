@@ -2,6 +2,7 @@
 // Polaroid-Karten für die Startseite (neueste Choreos bzw. Stationen) mit Knopf zur Unterseite
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { bildStil } from '../data/fotos';
 
 interface Props {
 	karten: { href: string; bild: ImageMetadata; alt: string; datum: string; ort: string; text: string; fokus?: string }[];
@@ -16,7 +17,7 @@ const farben = ['var(--fackel)', 'var(--gruen)', 'var(--lila)'];
 	{karten.map((k, i) => (
 		<li style={`--r: ${neigungen[i % 3]}deg; --schatten: ${farben[i % 3]}`}>
 			<a href={k.href} class="karte">
-				<Picture src={k.bild} formats={['avif', 'webp']} widths={[400, 700]} sizes="(min-width: 900px) 340px, 92vw" alt={k.alt} loading="lazy" style={k.fokus ? `object-position: ${k.fokus}` : undefined} />
+				<Picture src={k.bild} formats={['avif', 'webp']} widths={[400, 700]} sizes="(min-width: 900px) 340px, 92vw" alt={k.alt} loading="lazy" style={bildStil(k.bild, k.fokus)} />
 				<span class="wann">
 					<span class="datum">{k.datum}</span>
 					<span class="ort">{k.ort}</span>

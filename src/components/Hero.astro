@@ -92,11 +92,13 @@ const laptopFormat = '(min-aspect-ratio: 16 / 10) and (max-height: 820px)';
 	<canvas class="rauch" id="rauch" aria-hidden="true"></canvas>
 
 	<div class="inhalt">
-		<h1>
+		<!-- Überschrift der Seite: Logo und Untertitel zusammen, damit sie auch als Text „Beachvolleyball“ enthält.
+		     Das Banner steht im HTML dahinter, wird per order aber zwischen Logo und Untertitel gezeigt. -->
+		<h1 class="titel">
 			<Image src={logo} widths={[500, 900, 1400, 2000]} sizes="(min-width: 900px) 760px, 88vw" alt="Fraktion Bräune" class="logo" loading="eager" />
+			<span class="claim">Europas lauteste Beachvolleyball&#8209;Fans</span>
 		</h1>
 		<p class="banner marker">Der Support endet nie … 🫶</p>
-		<p class="claim">Europas lauteste Beachvolleyball&#8209;Fans</p>
 	</div>
 
 	<p class="tipp marker" id="tipp">Tipp ins Bild und zünde eine Fackel 🔥</p>
@@ -366,12 +368,26 @@ const laptopFormat = '(min-aspect-ratio: 16 / 10) and (max-height: 820px)';
 	}
 	.inhalt {
 		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 		text-align: center;
 		padding: clamp(72px, 9vh, 110px) 16px 140px;
 		pointer-events: none;
 	}
-	h1 {
-		margin: 0;
+	/* h1 selbst ohne eigenen Kasten: Logo und Untertitel ordnen sich direkt in .inhalt ein */
+	.titel {
+		display: contents;
+	}
+	.logo {
+		order: 1;
+	}
+	.banner {
+		order: 2;
+	}
+	.claim {
+		order: 3;
+		display: block;
 	}
 	.logo {
 		width: min(580px, 84vw);

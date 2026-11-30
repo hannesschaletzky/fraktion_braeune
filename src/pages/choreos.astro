@@ -6,7 +6,7 @@ import Fuss from '../components/Fuss.astro';
 import Handy from '../components/Handy.astro';
 import { choreos, slug } from '../data/choreos';
 import SeitenKopf from '../components/SeitenKopf.astro';
-import { grossUrl } from '../data/fotos';
+import { bildStil, grossUrl } from '../data/fotos';
 
 const gross = new Map<string, string>();
 for (const c of choreos) for (const f of c.fotos) gross.set(f.bild.src, await grossUrl(f));
@@ -46,7 +46,7 @@ const farben = ['var(--fackel)', 'var(--gruen)', 'var(--lila)', 'var(--sonne)', 
 								data-credit={c.fotos[0].credit ?? ''}
 								aria-label={`Groß anzeigen: ${c.fotos[0].alt}`}
 							>
-								<Picture src={c.fotos[0].bild} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 1068px, 92vw" alt={c.fotos[0].alt} loading={i < 2 ? 'eager' : 'lazy'} />
+								<Picture src={c.fotos[0].bild} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 1068px, 92vw" alt={c.fotos[0].alt} loading={i < 2 ? 'eager' : 'lazy'} style={bildStil(c.fotos[0].bild)} />
 							</button>
 				{c.fotos.length > 1 && (
 					<div class="weitere">
@@ -60,7 +60,7 @@ const farben = ['var(--fackel)', 'var(--gruen)', 'var(--lila)', 'var(--sonne)', 
 								data-credit={f.credit ?? ''}
 								aria-label={`Groß anzeigen: ${f.alt}`}
 							>
-								<Picture src={f.bild} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 760px) 400px, 70vw" alt={f.alt} loading={i < 2 ? 'eager' : 'lazy'} />
+								<Picture src={f.bild} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 760px) 400px, 70vw" alt={f.alt} loading={i < 2 ? 'eager' : 'lazy'} style={bildStil(f.bild)} />
 							</button>
 						))}
 					</div>

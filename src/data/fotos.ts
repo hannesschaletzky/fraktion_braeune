@@ -1,6 +1,7 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import credits from '../assets/fotos/credits.json';
+import farben from '../assets/fotos/farben.json';
 
 const dateien = import.meta.glob<{ default: ImageMetadata }>('../assets/fotos/*.jpg', { eager: true });
 
@@ -21,4 +22,17 @@ export function foto(name: string, alt: string): Foto {
 /** URL der großen Fassung für die Lightbox */
 export async function grossUrl(f: Foto) {
 	return (await getImage({ src: f.bild, width: 1800, format: 'webp' })).src;
+}
+
+/** Durchschnittsfarbe des Fotos (scripts/fotos.mjs): füllt den Rahmen, bis das Foto geladen ist.
+ *  Für Bilder außerhalb von src/assets/fotos/ gibt es keine, dann bleibt der Rahmen wie er ist. */
+export function farbe(bild: ImageMetadata): string | undefined {
+	const name = bild.src.split('?')[0].split('/').pop()!.split('.')[0];
+	return (farben as Record<string, string>)[name];
+}
+
+/** style-Attribut für das <img>: Platzhalterfarbe, optional mit Bildausschnitt */
+export function bildStil(bild: ImageMetadata, fokus?: string) {
+	const teile = [farbe(bild) && `background-color: ${farbe(bild)}`, fokus && `object-position: ${fokus}`].filter(Boolean);
+	return teile.length ? teile.join('; ') : undefined;
 }

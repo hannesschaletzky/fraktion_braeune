@@ -260,6 +260,7 @@ if (import.meta.main) {
 	const bisher = fs.existsSync(creditsDatei) ? JSON.parse(fs.readFileSync(creditsDatei, 'utf8')) : {};
 	const credits = {};
 	let neu = 0;
+	const neuGerechnet = new Set();
 	for (const [name, quelle] of Object.entries(auswahl)) {
 		const datei = path.join(ziel, `${name}.jpg`);
 		if (!alle && name in bisher && fs.existsSync(datei) && fs.statSync(datei).mtimeMs >= fs.statSync(path.join('assets', quelle)).mtimeMs) {
@@ -267,6 +268,7 @@ if (import.meta.main) {
 			continue;
 		}
 		neu++;
+		neuGerechnet.add(name);
 		// HEIC (iPhone) kann sharp nicht lesen: vorher mit sips (macOS) nach JPEG wandeln
 		let eingabe = path.join('assets', quelle);
 		if (/\.heic$/i.test(quelle)) {
@@ -290,6 +292,21 @@ if (import.meta.main) {
 		console.log(name, (fs.statSync(datei).size / 1024).toFixed(0), 'KB', credits[name] ?? '');
 	}
 	fs.writeFileSync(creditsDatei, JSON.stringify(credits, null, '\t') + '\n');
+	// Durchschnittsfarbe jedes Fotos: steht im Rahmen, solange das Foto noch lädt (statt leerer weißer Fläche).
+	// Gedämpft (etwas dunkler), damit sie wie ein Schatten des Fotos wirkt und nicht knallt. Nur neue/geänderte Fotos rechnen.
+	const farbenDatei = path.join(ziel, 'farben.json');
+	const farbenBisher = fs.existsSync(farbenDatei) ? JSON.parse(fs.readFileSync(farbenDatei, 'utf8')) : {};
+	const farben = {};
+	for (const name of Object.keys(auswahl)) {
+		const datei = path.join(ziel, `${name}.jpg`);
+		if (!alle && farbenBisher[name] && !neuGerechnet.has(name)) {
+			farben[name] = farbenBisher[name];
+			continue;
+		}
+		const { data } = await sharp(datei).resize(1, 1, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+		farben[name] = '#' + [...data.subarray(0, 3)].map((c) => Math.round(c * 0.85).toString(16).padStart(2, '0')).join('');
+	}
+	fs.writeFileSync(farbenDatei, JSON.stringify(farben, null, '\t') + '\n');
 	// Fotos, die nicht mehr in der Auswahl stehen, wegräumen (sonst hängt der Dev-Server an alten Dateien)
 	for (const f of fs.readdirSync(ziel)) {
 		if (f.endsWith('.jpg') && !(f.slice(0, -4) in auswahl)) {

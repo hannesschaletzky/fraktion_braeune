@@ -3,6 +3,7 @@ import { Picture, getImage } from 'astro:assets';
 import credits from '../assets/fotos/credits.json';
 import foto from '../assets/fotos/2025-timmendorf-4.jpg';
 import Handy from './Handy.astro';
+import { bildStil } from '../data/fotos';
 
 // Große Fassung für die Lightbox
 const gross = (await getImage({ src: foto, width: 1800, format: 'webp' })).src;
@@ -37,7 +38,7 @@ const sticker = [
 		<div class="bild">
 			<figure class="polaroid">
 				<button type="button" class="foto-knopf" data-gross={gross} data-alt={alt} data-credit={credits['2025-timmendorf-4'] ?? ''} aria-label={`Groß anzeigen: ${alt}`}>
-					<Picture src={foto} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 900px) 480px, 92vw" alt={alt} />
+					<Picture src={foto} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 900px) 480px, 92vw" alt={alt} style={bildStil(foto)} />
 				</button>
 				<figcaption class="marker">Timmendorf 2025 · 📸 @{credits['2025-timmendorf-4']}</figcaption>
 			</figure>

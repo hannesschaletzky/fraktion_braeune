@@ -3,7 +3,7 @@
 // Datum und Ort groß, unser Satz zum Turnier, ein großes Foto, darunter eine Reihe Fotos und eine Reihe Videos.
 import { Picture } from 'astro:assets';
 import Handy from './Handy.astro';
-import { grossUrl, type Foto } from '../data/fotos';
+import { bildStil, grossUrl, type Foto } from '../data/fotos';
 import { stationen, monate, ortName, slug } from '../data/stationen';
 
 // Große Fassung für die Lightbox, einmal pro Foto
@@ -29,14 +29,14 @@ const knopf = (f: Foto) => ({ 'data-gross': gross.get(f.bild.src), 'data-alt': f
 			</header>
 			{s.fotos[0] && (
 				<button type="button" class="foto haupt" style={`--r: ${neigungen[i % neigungen.length]}deg; --ar: ${s.fotos[0].bild.width / s.fotos[0].bild.height}`} {...knopf(s.fotos[0])}>
-					<Picture src={s.fotos[0].bild} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 1068px, 92vw" alt={s.fotos[0].alt} loading="lazy" />
+					<Picture src={s.fotos[0].bild} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 1068px, 92vw" alt={s.fotos[0].alt} loading="lazy" style={bildStil(s.fotos[0].bild)} />
 				</button>
 			)}
 			{s.fotos.length > 1 && (
 				<div class="weitere">
 					{s.fotos.slice(1).map((f, j) => (
 						<button type="button" class="foto klein" style={`--r: ${neigungen[(i + j + 1) % neigungen.length]}deg; --ar: ${f.bild.width / f.bild.height}`} {...knopf(f)}>
-							<Picture src={f.bild} formats={['avif', 'webp']} widths={[360, 640, 960]} sizes="(min-width: 760px) 400px, 70vw" alt={f.alt} loading="lazy" />
+							<Picture src={f.bild} formats={['avif', 'webp']} widths={[360, 640, 960]} sizes="(min-width: 760px) 400px, 70vw" alt={f.alt} loading="lazy" style={bildStil(f.bild)} />
 						</button>
 					))}
 				</div>
