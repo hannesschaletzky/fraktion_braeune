@@ -84,7 +84,7 @@ const jsonLd = {
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
 		<!-- Besucherstatistik ohne Cookies (Plausible auf stats.hschaletzky.com), Skript und Zählung laufen
-		     über diese Domain (Caddy leitet /js/pa-* und /api/event weiter). Nur im echten Build, nicht lokal -->
+		     über diese Domain (Caddy auf dem tzky-Server leitet /js/pa-* und /api/event dorthin weiter). Nur im echten Build, nicht lokal -->
 		{import.meta.env.PROD && <script async src="/js/pa-rfqcbaaSlsMgNO7E4cj4a.js"></script>}
 		{
 			import.meta.env.PROD && (
